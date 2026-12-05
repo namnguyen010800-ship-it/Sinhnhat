@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Chúc Mừng Sinh Nhật</title>
+<style>
+/* một màn hình: bầu trời đêm tiệc, bánh kem ở giữa */
+:root{--bg:#1d1646;--fg:#fff6e9;--gold:#ffd166;--pink:#ff6f91;--mint:#6ee7c8;--sky:#6cb8ff;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding-block:16px;gap:18px;text-align:center;padding-inline:16px;box-sizing:border-box;position:relative;z-index:2}
+h1{font-family:'Pacifico',cursive;font-weight:400;color:var(--gold);font-size:clamp(1.7rem,7.5vw,3.2rem);line-height:1.45;margin:0}
+p{margin:0;min-height:1.5em;max-width:34ch;font-size:1.02rem;line-height:1.6}
+button,.cake,h1,p{flex:none}
+.cake{position:relative;width:230px;height:190px}
+.tier{position:absolute;left:50%;transform:translateX(-50%);border-radius:14px 14px 6px 6px}
+.t1{bottom:0;width:220px;height:72px;background:linear-gradient(var(--fg) 0 18px,var(--pink) 18px)}
+.t2{bottom:72px;width:160px;height:58px;background:linear-gradient(var(--fg) 0 16px,var(--sky) 16px)}
+.candle{position:absolute;bottom:130px;width:10px;height:36px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--mint) 0 5px,var(--fg) 5px 10px)}
+.candle::after{content:"";position:absolute;left:-3px;top:-23px;width:16px;height:22px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:var(--gold);box-shadow:0 0 22px 8px #ffb34788;animation:f .5s infinite alternate}
+.out .candle::after{display:none}
+@keyframes f{to{transform:scale(.85,1.12) rotate(4deg)}}
+button{font:600 1rem 'Be Vietnam Pro',system-ui,sans-serif;background:var(--gold);color:var(--bg);border:0;border-radius:99px;padding:13px 26px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.b{position:fixed;bottom:-160px;width:54px;height:68px;border-radius:50%;opacity:.85;animation:up linear infinite;z-index:1}
+.b::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:60px;background:#fff6e977}
+@keyframes up{to{transform:translateY(calc(-100vh - 240px))}}
+@media (prefers-reduced-motion:reduce){.b,.candle::after{animation:none}.b{display:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<canvas id="c"></canvas>
+<main>
+  <h1>Chúc Mừng Sinh Nhật<br>Cún iu 💖</h1>
+  <div class="cake" id="cake">
+    <i class="candle" style="left:70px"></i><i class="candle" style="left:110px"></i><i class="candle" style="left:150px"></i>
+    <div class="tier t2"></div><div class="tier t1"></div>
+  </div>
+  <p id="msg" aria-live="polite">Hãy ước một điều rồi thổi nến nhé</p>
+  <button id="btn">Thổi nến 🎂</button>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('c'), x=cv.getContext('2d');
+const col=['#ffd166','#ff6f91','#6ee7c8','#6cb8ff','#fff6e9'];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let parts=[],run=false,ac;
+function size(){cv.width=innerWidth;cv.height=innerHeight} size(); addEventListener('resize',size);
+function burst(px,py,n){ if(calm)return;
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,s=2+Math.random()*7;
+    parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,c:col[i%5],l:120+Math.random()*60,r:Math.random()*6})}
+  if(!run){run=true;tick()}}
+function tick(){x.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.l-->0);
+  for(const p of parts){p.vy+=.12;p.vx*=.98;p.vy*=.98;p.x+=p.vx;p.y+=p.vy;p.r+=.2;
+    x.fillStyle=p.c;x.fillRect(p.x,p.y,8,4+6*Math.abs(Math.sin(p.r)))}
+  if(parts.length)requestAnimationFrame(tick);else run=false}
+function song(){try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const F={G:392,A:440,B:494,C:523,D:587,E:659,F:698,H:784};
+  let t=ac.currentTime+.05;
+  "G.75 G.25 A1 G1 C1 B2 G.75 G.25 A1 G1 D1 C2 G.75 G.25 H1 E1 C1 B1 A2 F.75 F.25 E1 C1 D1 C2".split(' ').forEach(n=>{
+    const d=parseFloat(n.slice(1))*.45,o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=F[n[0]];
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d});
+}catch(e){}}
+let blown=false;
+$('btn').onclick=()=>{blown=!blown;$('cake').classList.toggle('out',blown);
+  $('msg').textContent=blown?'Cún iu ơi, chúc em tuổi mới luôn xinh đẹp, mạnh khỏe và cười thật nhiều. Mong mọi điều em ước đều thành sự thật. Cảm ơn em vì đã đến bên đời, thương em thật nhiều! 💕':'Hãy ước một điều rồi thổi nến nhé';
+  $('btn').textContent=blown?'Thắp lại nến':'Thổi nến 🎂';
+  if(blown){song();[.2,.5,.8].forEach((k,i)=>setTimeout(()=>burst(innerWidth*k,innerHeight*.35,90),i*350))}};
+for(let i=0;i<9;i++){const b=document.createElement('div');b.className='b';
+  b.style.cssText=`left:${i*11+Math.random()*5}%;background:${col[i%4]};animation-duration:${9+Math.random()*7}s;animation-delay:-${Math.random()*12}s`;
+  document.body.appendChild(b)}
+burst(innerWidth/2,innerHeight*.3,120);
+</script>
